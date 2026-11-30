@@ -1,7 +1,7 @@
 
 from .angle_calculation import get_joint_angle
 from .exercise_utils import average, make_result
-
+from .feedback import get_feedback
 
 class ReverseLungeCounter:
 
