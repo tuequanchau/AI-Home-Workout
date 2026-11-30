@@ -1,7 +1,7 @@
 
 from .landmark_utils import get_point_2d
 from .exercise_utils import make_result
-
+from .feedback import get_feedback
 
 class HighKneesCounter:
 
