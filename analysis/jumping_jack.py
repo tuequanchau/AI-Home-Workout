@@ -166,12 +166,11 @@ class JumpingJackCounter:
                 self.state = "CLOSED"
                 self.open_frames = 0
 
-        feedback = get_jumping_jack_feedback(
-            arms_up,
-            leg_ratio,
-            self.state,
-            self.open_leg_ratio
-        )
+        feedback = get_feedback(
+    "jumping_jack",
+    self.state,
+    valid=True
+)
 
         self.last_feedback = feedback
 
