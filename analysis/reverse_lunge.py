@@ -56,12 +56,7 @@ class ReverseLungeCounter:
                 self.reps += 1
                 self.state = "STANDING"
 
-        feedback = (
-            "Đang hạ người. Giữ thân người ổn định."
-            if self.state == "LOWERED"
-            else "Trở về tư thế đứng để hoàn thành chu kỳ."
-        )
-        feedback = get_feedback(
+       feedback = get_feedback(
     "reverse_lunge",
     self.state,
     valid=True,
