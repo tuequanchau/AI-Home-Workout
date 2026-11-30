@@ -1,7 +1,7 @@
 
 from .exercise_utils import average, make_result
 from .angle_calculation import get_joint_angle
-
+from .feedback import get_feedback
 
 class SkaterSquatCounter:
 
@@ -59,6 +59,12 @@ class SkaterSquatCounter:
             if self.state == "LOWERED"
             else "Giữ tư thế đứng ổn định."
         )
+        feedback = get_feedback(
+    "skater_squat",
+    self.state,
+    valid=True,
+    angle=angle
+)
 
         return make_result(
             "Skater Squat",
