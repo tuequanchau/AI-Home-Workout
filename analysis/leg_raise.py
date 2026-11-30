@@ -1,7 +1,7 @@
 
 from .angle_calculation import get_joint_angle
 from .exercise_utils import average, make_result
-
+from .feedback import get_feedback
 
 class LegRaiseCounter:
 
@@ -54,11 +54,12 @@ class LegRaiseCounter:
                 self.reps += 1
                 self.state = "LOWERED"
 
-        feedback = (
-            "Đã nâng chân. Hãy hạ chân có kiểm soát."
-            if self.state == "RAISED"
-            else "Tiếp tục nâng chân."
-        )
+        feedback = get_feedback(
+    "leg_raise",
+    self.state,
+    valid=True,
+    angle=angle
+)
 
         return make_result(
             "Leg Raise",
