@@ -5,7 +5,7 @@ from .exercise_utils import (
     get_body_alignment,
     make_result
 )
-
+from .feedback import get_feedback
 
 class PushUpCounter:
 
@@ -72,6 +72,12 @@ class PushUpCounter:
             feedback = "Tiếp tục đẩy người lên."
         else:
             feedback = "Tư thế tốt. Tiếp tục thực hiện."
+        feedback = get_feedback(
+    "push_up",
+    self.state,
+    valid=True,
+    alignment=alignment
+)
         
 
         return make_result(
