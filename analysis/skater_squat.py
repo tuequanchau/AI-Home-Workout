@@ -54,11 +54,6 @@ class SkaterSquatCounter:
                 self.reps += 1
                 self.state = "STANDING"
 
-        feedback = (
-            "Đang hạ người, hãy giữ thăng bằng."
-            if self.state == "LOWERED"
-            else "Giữ tư thế đứng ổn định."
-        )
         feedback = get_feedback(
     "skater_squat",
     self.state,
