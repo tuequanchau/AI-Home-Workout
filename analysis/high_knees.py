@@ -1,7 +1,7 @@
 
 from .landmark_utils import get_point_2d
 from .exercise_utils import make_result
-
+from .feedback import get_feedback
 class HighKneesCounter:
 
     def __init__(self, min_visibility=0.5,
@@ -74,6 +74,11 @@ class HighKneesCounter:
         else:
             self.state = "READY"
             feedback = "Hãy nâng đầu gối lên cao hơn."
+        feedback = get_feedback(
+    "high_knees",
+    self.state,
+    valid=True
+)
 
         return make_result(
             "High Knees",
