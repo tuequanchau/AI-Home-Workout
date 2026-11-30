@@ -48,11 +48,6 @@ class SingleLegRomanianDeadliftCounter:
                 self.reps += 1
                 self.state = "STANDING"
 
-        feedback = (
-            "Giữ thăng bằng và kiểm soát thân người."
-            if self.state == "HINGING"
-            else "Giữ tư thế đứng ổn định."
-        )
         feedback = get_feedback(
     "single_leg_romanian_deadlift",
     self.state,
