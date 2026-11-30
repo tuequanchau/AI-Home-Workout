@@ -2,7 +2,7 @@
 from .angle_calculation import get_distance_between
 from .landmark_utils import get_point_2d
 from .exercise_utils import make_result
-
+from .feedback import get_feedback
 
 class StandingSideLegRaisesCounter:
 
@@ -91,7 +91,11 @@ class StandingSideLegRaisesCounter:
         else:
             self.state = "CLOSED"
             feedback = "Tiếp tục nâng chân sang ngang."
-       
+       feedback = get_feedback(
+    "standing_side_leg_raises",
+    self.state,
+    valid=True
+)
 
 
         return make_result(
