@@ -5,7 +5,7 @@ from .exercise_utils import (
     get_body_alignment,
     make_result
 )
-
+from .feedback import get_feedback
 
 class PlankCounter:
 
@@ -81,7 +81,12 @@ class PlankCounter:
             duration = self.total_time
 
             feedback = "Hãy điều chỉnh để thân người thẳng hơn."
-
+        feedback = get_feedback(
+    "plank",
+    self.state,
+    valid=True,
+    angle=angle
+)
         return make_result(
             "Plank",
             0,
