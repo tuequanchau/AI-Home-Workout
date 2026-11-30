@@ -131,10 +131,12 @@ class SquatCounter:
             elif average_angle <= self.bottom_angle:
                 self.state = "BOTTOM"
 
-        feedback = get_squat_feedback(
-            average_angle,
-            self.state
-        )
+       feedback = get_feedback(
+    "squat",
+    self.state,
+    valid=True,
+    angle=angle
+)
 
         self.last_feedback = feedback
 
