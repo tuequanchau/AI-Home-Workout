@@ -3,7 +3,7 @@ from .exercise_utils import (
     get_body_alignment,
     make_result
 )
-
+from .feedback import get_feedback
 
 class SingleLegRomanianDeadliftCounter:
 
@@ -53,6 +53,12 @@ class SingleLegRomanianDeadliftCounter:
             if self.state == "HINGING"
             else "Giữ tư thế đứng ổn định."
         )
+        feedback = get_feedback(
+    "single_leg_romanian_deadlift",
+    self.state,
+    valid=True,
+    angle=angle
+)
 
         return make_result(
             "Single-Leg Romanian Deadlift",
