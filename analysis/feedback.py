@@ -1,8 +1,7 @@
-
 """
 feedback.py
 
-Quản lý phản hồi cho các bài tập trong AI Fitness Application.
+Quản lý nội dung phản hồi (feedback) hiển thị trên giao diện tập luyện AI Fitness.
 
 Các bài tập được hỗ trợ:
 1. Squat
@@ -20,256 +19,212 @@ Các bài tập được hỗ trợ:
 
 class FeedbackManager:
     """
-    Quản lý thông báo và phản hồi cho người tập.
+    Quản lý thông báo và phản hồi hướng dẫn tư thế cho người tập.
     """
 
     def __init__(self):
-
-        # Phản hồi khi không nhận diện được cơ thể
+        # Phản hồi khi camera chưa bắt được đủ khớp cơ thể
         self.invalid_feedback = (
-            "Không nhận diện rõ tư thế. "
-            "Hãy điều chỉnh vị trí trước camera."
+            "Chưa nhận diện rõ cơ thể. Hãy lùi lại và đứng trọn trong khung hình."
         )
 
-        # Phản hồi mặc định theo trạng thái từng bài tập
+        # Phản hồi chuẩn theo từng trạng thái của 10 bài tập
         self.feedback_messages = {
-
             # =====================================
             # 1. SQUAT
             # =====================================
             "squat": {
-                "STANDING": "Giữ tư thế đứng thẳng, chuẩn bị Squat.",
-                "DESCENDING": "Đang hạ người. Hãy giữ lưng ổn định.",
-                "BOTTOM": "Bạn đã hạ người. Hãy đứng lên để hoàn thành lần tập.",
-                "ASCENDING": "Tiếp tục đứng lên.",
-                "DEFAULT": "Tiếp tục thực hiện động tác Squat."
+                "STANDING": "Tư thế chuẩn bị tốt! Giữ thẳng lưng và bắt đầu hạ hông xuống.",
+                "DESCENDING": "Đang hạ người, hãy đẩy hông ra sau và giữ thẳng lưng.",
+                "BOTTOM": "Độ sâu chuẩn rồi! Đạp mạnh gót chân để đứng thẳng dậy.",
+                "ASCENDING": "Tiếp tục nâng người lên và duỗi thẳng đầu gối.",
+                "DEFAULT": "Giữ thẳng lưng và duy trì nhịp độ Squat đều đặn."
             },
 
             # =====================================
             # 2. JUMPING JACK
             # =====================================
             "jumping_jack": {
-                "CLOSED": "Hai chân khép lại, chuẩn bị bật mở.",
-                "OPEN": "Đang mở rộng tay và chân.",
-                "OPENING": "Tiếp tục mở rộng tay và chân.",
-                "CLOSING": "Khép tay và chân để hoàn thành chu kỳ.",
-                "DEFAULT": "Tiếp tục thực hiện Jumping Jack."
+                "CLOSED": "Đứng thẳng khép chân, sẵn sàng bật nhảy mở rộng tay và chân.",
+                "OPEN": "Bật nhảy rất tốt! Thu tay và khép hai chân về vị trí ban đầu.",
+                "OPENING": "Vung hai tay cao qua đầu và bật chân rộng hơn vai.",
+                "CLOSING": "Hạ hai tay sát thân người và khép gọn hai chân.",
+                "DEFAULT": "Giữ nhịp bật nhảy đều và tiếp đất nhẹ nhàng bằng mũi chân."
             },
 
             # =====================================
             # 3. HIGH KNEES
             # =====================================
             "high_knees": {
-                "READY": "Bắt đầu nâng cao gối luân phiên.",
-                "KNEE_UP": "Tiếp tục nâng gối và đổi chân.",
-                "DEFAULT": "Hãy duy trì nhịp nâng gối ổn định."
+                "READY": "Đứng thẳng người, chuẩn bị nâng cao đầu gối luân phiên hai chân.",
+                "KNEE_UP": "Nhịp độ tốt lắm! Nâng gối cao ngang hông và đổi chân liên tục.",
+                "DEFAULT": "Giữ lưng thẳng, đánh tay đều và nâng gối cao ngang hông."
             },
 
             # =====================================
             # 4. PUSH-UP
             # =====================================
             "push_up": {
-                "TOP": "Giữ cơ thể ổn định ở tư thế chống đẩy.",
-                "BOTTOM": "Tiếp tục đẩy người lên.",
-                "LOWERING": "Từ từ hạ thấp cơ thể.",
-                "PUSHING_UP": "Đẩy người trở về vị trí ban đầu.",
-                "DEFAULT": "Tiếp tục thực hiện Push-up."
+                "TOP": "Tư thế chống đẩy chuẩn. Siết cơ bụng và từ từ hạ ngực xuống.",
+                "BOTTOM": "Xuống đủ sâu rồi! Đẩy mạnh hai tay để nâng người trở lại.",
+                "LOWERING": "Hạ thấp ngực có kiểm soát, giữ khuỷu tay khép nhẹ.",
+                "PUSHING_UP": "Đẩy thẳng tay lên và giữ lưng, hông thẳng hàng.",
+                "DEFAULT": "Giữ thân người thành một đường thẳng từ vai đến gót chân."
             },
 
             # =====================================
             # 5. PLANK
             # =====================================
             "plank": {
-                "NOT_STARTED": "Chuẩn bị vào tư thế Plank.",
-                "HOLDING": "Đang giữ tư thế. Hãy duy trì sự ổn định.",
-                "ADJUST_POSITION": "Hãy điều chỉnh để thân người thẳng hơn.",
-                "DEFAULT": "Duy trì tư thế Plank ổn định."
+                "NOT_STARTED": "Chống khuỷu tay vuông góc vai, duỗi thẳng chân để bắt đầu Plank.",
+                "HOLDING": "Tư thế rất chuẩn! Giữ lưng thẳng, siết chặt cơ bụng và hít thở đều.",
+                "ADJUST_POSITION": "Điều chỉnh lại hông để vai, hông và gót chân tạo thành đường thẳng.",
+                "DEFAULT": "Siết chặt cơ bụng và giữ thân người ổn định."
             },
 
             # =====================================
             # 6. STANDING SIDE LEG RAISES
             # =====================================
             "standing_side_leg_raises": {
-                "CLOSED": "Chuẩn bị nâng chân sang ngang.",
-                "OPEN": "Đang nâng chân. Hãy giữ thân người ổn định.",
-                "DEFAULT": "Tiếp tục nâng và hạ chân có kiểm soát."
+                "CLOSED": "Đứng thẳng giữ hông cố định, chuẩn bị đá một chân sang ngang.",
+                "OPEN": "Nâng chân tốt! Giữ thân trên thẳng và từ từ hạ chân về vị trí cũ.",
+                "DEFAULT": "Giữ vững chân trụ, nâng và hạ chân sang ngang có kiểm soát."
             },
 
             # =====================================
             # 7. SINGLE-LEG ROMANIAN DEADLIFT
             # =====================================
             "single_leg_romanian_deadlift": {
-                "STANDING": "Giữ thăng bằng ở tư thế đứng.",
-                "HINGING": "Nghiêng thân người có kiểm soát và giữ thăng bằng.",
-                "DEFAULT": "Giữ cơ thể ổn định khi thực hiện động tác."
+                "STANDING": "Đứng thẳng giữ thăng bằng trên một chân, chuẩn bị gập hông.",
+                "HINGING": "Độ gập hông rất tốt! Siết cơ đùi sau và nâng thân người thẳng dậy.",
+                "DEFAULT": "Giữ lưng phẳng, hơi chùng nhẹ gối trụ để giữ thăng bằng."
             },
 
             # =====================================
             # 8. SKATER SQUAT
             # =====================================
             "skater_squat": {
-                "STANDING": "Chuẩn bị hạ người.",
-                "LOWERED": "Đang hạ người. Hãy giữ thăng bằng.",
-                "DEFAULT": "Tiếp tục thực hiện Skater Squat."
+                "STANDING": "Giữ thăng bằng trên một chân, chuẩn bị khuỵu gối hạ người.",
+                "LOWERED": "Giữ thăng bằng tốt! Đạp mạnh chân trụ để đứng thẳng trở lại.",
+                "DEFAULT": "Hạ người có kiểm soát, giữ đầu gối hướng thẳng theo mũi chân."
             },
 
             # =====================================
             # 9. LEG RAISE
             # =====================================
             "leg_raise": {
-                "LOWERED": "Tiếp tục nâng chân.",
-                "RAISED": "Đã nâng chân. Hãy hạ chân có kiểm soát.",
-                "DEFAULT": "Thực hiện động tác nâng và hạ chân từ từ."
+                "LOWERED": "Nằm thẳng lưng, siết cơ bụng và từ từ nâng hai chân lên.",
+                "RAISED": "Độ cao chuẩn rồi! Hạ chân xuống chậm rãi, không để gót chạm sàn.",
+                "DEFAULT": "Ép sát lưng dưới xuống sàn và nâng hạ chân có kiểm soát."
             },
 
             # =====================================
             # 10. REVERSE LUNGE
             # =====================================
             "reverse_lunge": {
-                "STANDING": "Chuẩn bị bước chân về phía sau.",
-                "LOWERED": "Đang hạ người. Hãy giữ thân người ổn định.",
-                "DEFAULT": "Trở về tư thế đứng để hoàn thành chu kỳ."
+                "STANDING": "Đứng thẳng ổn định, bước một chân ra sau và hạ thấp đầu gối.",
+                "LOWERED": "Tư thế chùng chân chuẩn! Đạp gót chân trước để đứng thẳng dậy.",
+                "DEFAULT": "Giữ thân trên thẳng đứng, không để gối trước vượt quá mũi chân."
             }
         }
 
     # =================================================
     # CHUẨN HÓA TÊN BÀI TẬP
     # =================================================
-
     def normalize_exercise_name(self, exercise):
         """
-        Chuẩn hóa tên bài tập để tránh sai khác
-        do chữ hoa, chữ thường hoặc khoảng trắng.
+        Chuẩn hóa tên bài tập để tránh sai khác do chữ hoa, chữ thường hoặc khoảng trắng.
         """
-
         if not isinstance(exercise, str):
             return ""
-
         return exercise.strip().lower().replace(" ", "_").replace("-", "_")
 
     # =================================================
     # LẤY PHẢN HỒI THEO TRẠNG THÁI
     # =================================================
-
-    def get_feedback(
-        self,
-        exercise,
-        state,
-        valid=True,
-        **metrics
-    ):
+    def get_feedback(self, exercise, state, valid=True, **metrics):
         """
-        Lấy phản hồi tương ứng với bài tập và trạng thái.
-
-        Parameters
-        ----------
-        exercise : str
-            Tên bài tập.
-
-        state : str
-            Trạng thái hiện tại của bài tập.
-
-        valid : bool
-            Dữ liệu landmarks có hợp lệ hay không.
-
-        metrics : dict
-            Các thông số bổ sung như góc khớp,
-            độ thẳng cơ thể hoặc vị trí tay chân.
+        Lấy phản hồi tương ứng với bài tập, trạng thái và các thông số góc độ.
         """
-
         if not valid:
             return self.invalid_feedback
 
-        exercise_name = self.normalize_exercise_name(
-            exercise
-        )
+        exercise_name = self.normalize_exercise_name(exercise)
 
         if not isinstance(state, str):
             state = ""
-
         state = state.strip().upper()
 
-        exercise_feedback = self.feedback_messages.get(
-            exercise_name
-        )
-
+        exercise_feedback = self.feedback_messages.get(exercise_name)
         if exercise_feedback is None:
-            return "Hãy tiếp tục thực hiện bài tập."
+            return "Tiếp tục duy trì động tác đúng kỹ thuật nhé."
 
-        # Lấy phản hồi theo trạng thái
-        message = exercise_feedback.get(
-            state,
-            exercise_feedback["DEFAULT"]
-        )
+        message = exercise_feedback.get(state, exercise_feedback["DEFAULT"])
 
-        # Có thể bổ sung phản hồi dựa trên thông số
         return self._check_metrics(
             exercise_name,
+            state,
             message,
             metrics
         )
 
     # =================================================
-    # KIỂM TRA THÔNG SỐ VÀ BỔ SUNG PHẢN HỒI
+    # KIỂM TRA THÔNG SỐ VÀ TINH CHỈNH PHẢN HỒI
     # =================================================
-
-    def _check_metrics(
-        self,
-        exercise,
-        default_message,
-        metrics
-    ):
+    def _check_metrics(self, exercise, state, default_message, metrics):
         """
-        Bổ sung phản hồi khi có thông số cần chú ý.
-
-        Các ngưỡng ở đây là giá trị khởi đầu,
-        cần kiểm thử và hiệu chỉnh thực tế.
+        Tinh chỉnh lời nhắc chi tiết dựa trên góc khớp và độ thẳng cơ thể thực tế.
         """
-
-        # Phản hồi cho Push-up
-        if exercise == "push_up":
-
-            alignment = metrics.get("alignment")
-
-            if alignment is not None and alignment < 145:
-                return (
-                    "Hãy điều chỉnh tư thế để giữ thân người "
-                    "thẳng và ổn định hơn."
-                )
-
-        # Phản hồi cho Plank
-        elif exercise == "plank":
-
-            alignment = metrics.get("angle")
-
-            if alignment is not None and alignment < 155:
-                return (
-                    "Hãy điều chỉnh tư thế để vai, hông "
-                    "và mắt cá chân thẳng hàng hơn."
-                )
-
-        # Phản hồi cho Squat
-        elif exercise == "squat":
-
+        # 1. Squat: Chỉ nhắc hạ sâu hơn khi đang ở giai đoạn hạ người (DESCENDING)
+        if exercise == "squat":
             angle = metrics.get("angle")
+            if state == "DESCENDING" and angle is not None and angle > 105:
+                return "Hạ thấp hông thêm chút nữa, đẩy mông ra sau như đang ngồi ghế."
 
-            if angle is not None and angle > 120:
-                return (
-                    "Bạn có thể cần hạ người sâu hơn "
-                    "nếu vẫn giữ được tư thế ổn định."
-                )
-
-        # Phản hồi cho Jumping Jack
+        # 2. Jumping Jack: Nhắc mở rộng tay/chân nếu chưa đạt biên độ
         elif exercise == "jumping_jack":
-
             arms_open = metrics.get("arms_open")
             legs_open = metrics.get("legs_open")
-
             if arms_open is False:
-                return "Hãy mở rộng tay cao hơn."
-
+                return "Vung hai tay cao qua đầu hơn nữa nhé."
             if legs_open is False:
-                return "Hãy mở rộng hai chân hơn."
+                return "Bật nhảy mở rộng hai chân hơn chiều rộng vai."
+
+        # 3. Push-up: Cảnh báo ngay nếu lưng bị võng hoặc mông nhô cao
+        elif exercise == "push_up":
+            alignment = metrics.get("alignment")
+            if alignment is not None and alignment < 145:
+                return "Giữ lưng và hông thẳng hàng với chân, tránh võng lưng hoặc nhô mông."
+
+        # 4. Plank: Cảnh báo khi thân người mất đường thẳng
+        elif exercise == "plank":
+            angle = metrics.get("angle")
+            if angle is not None and angle < 155:
+                return "Điều chỉnh lại hông để vai, hông và gót chân thẳng hàng hơn."
+
+        # 5. Leg Raise: Nhắc nâng cao hơn khi đang ở nửa dưới biên độ
+        elif exercise == "leg_raise":
+            angle = metrics.get("angle")
+            if state == "LOWERED" and angle is not None and 110 < angle < 145:
+                return "Tiếp tục nâng chân cao thêm chút nữa, giữ thẳng đầu gối."
+
+        # 6. Reverse Lunge: Nhắc hạ sâu gối khi đang xuống tấn
+        elif exercise == "reverse_lunge":
+            angle = metrics.get("angle")
+            if state == "STANDING" and angle is not None and 110 < angle < 145:
+                return "Hạ thấp đầu gối sau gần chạm sàn hơn, giữ thẳng lưng."
+
+        # 7. Skater Squat: Nhắc hạ sâu hơn khi đang khuỵu gối
+        elif exercise == "skater_squat":
+            angle = metrics.get("angle")
+            if state == "STANDING" and angle is not None and 105 < angle < 145:
+                return "Hạ hông sâu hơn một chút và giữ thăng bằng trên chân trụ."
+
+        # 8. Single-Leg Romanian Deadlift: Nhắc gập hông sâu hơn khi đang cúi người
+        elif exercise == "single_leg_romanian_deadlift":
+            angle = metrics.get("angle")
+            if state == "STANDING" and angle is not None and 135 < angle < 155:
+                return "Gập hông sâu hơn chút nữa, giữ lưng phẳng và chân trụ vững."
 
         return default_message
 
@@ -277,7 +232,6 @@ class FeedbackManager:
 # =====================================================
 # TẠO ĐỐI TƯỢNG DÙNG CHUNG
 # =====================================================
-
 feedback_manager = FeedbackManager()
 
 
@@ -285,7 +239,6 @@ def get_feedback(exercise, state, valid=True, **metrics):
     """
     Hàm gọi nhanh để các file bài tập sử dụng.
     """
-
     return feedback_manager.get_feedback(
         exercise,
         state,
