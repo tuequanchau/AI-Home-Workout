@@ -194,6 +194,91 @@ class _FallbackPlank(_FallbackBase):
         return self._out("Hãy giữ thân người thẳng từ vai đến gót chân (không võng hông, không nhô mông).", True)
 
 
+class _FallbackSquat(_FallbackBase):
+    def __init__(self):
+        super().__init__()
+        self.state = "STANDING"
+
+    def update(self, lm):
+        ang = _avg_angle(lm, (23, 25, 27), (24, 26, 28))
+        if ang is None:
+            return self._out("Chưa nhận diện rõ đầu gối. Hãy đứng trọn người trước camera.", False)
+        if self.state == "STANDING" and ang <= 100:
+            self.state = "BOTTOM"
+        elif self.state == "BOTTOM" and ang >= 155:
+            self.reps += 1
+            self.state = "STANDING"
+        if self.state == "BOTTOM":
+            fb = "Độ sâu chuẩn rồi! Đạp mạnh gót chân để đứng thẳng dậy." if ang <= 110 else "Tiếp tục nâng người lên và duỗi thẳng đầu gối."
+        elif ang < 155:
+            fb = "Hạ thấp hông thêm chút nữa, đẩy mông ra sau và giữ thẳng lưng."
+        else:
+            fb = "Tư thế chuẩn bị tốt! Giữ thẳng lưng và bắt đầu hạ hông xuống."
+        return self._out(fb, True)
+
+
+class _FallbackJumpingJack(_FallbackBase):
+    def __init__(self):
+        super().__init__()
+        self.state = "CLOSED"
+        self._open_frames = 0
+        self._closed_frames = 0
+
+    def update(self, lm):
+        ls, rs, lw, rw = _pt(lm, 11), _pt(lm, 12), _pt(lm, 15), _pt(lm, 16)
+        ankle, hip = _dist(_pt(lm, 27), _pt(lm, 28)), _dist(_pt(lm, 23), _pt(lm, 24))
+        if None in (ls, rs, lw, rw) or not ankle or not hip:
+            self._open_frames = self._closed_frames = 0
+            return self._out("Chưa nhận diện rõ tay hoặc chân. Hãy đứng trọn người trước camera.", False)
+        arms_up = lw[1] < ls[1] and rw[1] < rs[1]
+        ratio = ankle / hip
+        is_open = arms_up and ratio >= 1.5
+        is_closed = (not arms_up) and ratio <= 1.15
+        self._open_frames = self._open_frames + 1 if is_open else 0
+        self._closed_frames = self._closed_frames + 1 if is_closed else 0
+        if self.state == "CLOSED" and self._open_frames >= 2:
+            self.state = "OPEN"
+            self._closed_frames = 0
+        elif self.state == "OPEN" and self._closed_frames >= 2:
+            self.reps += 1
+            self.state = "CLOSED"
+            self._open_frames = 0
+        if self.state == "CLOSED":
+            fb = "Đứng thẳng khép chân, sẵn sàng bật nhảy mở rộng tay và chân." if not arms_up else "Hạ hai tay sát thân người và khép gọn hai chân."
+        else:
+            fb = "Bật nhảy rất tốt! Thu tay và khép hai chân về vị trí ban đầu." if (arms_up and ratio >= 1.5) \
+                else "Vung hai tay cao qua đầu và bật chân rộng hơn vai."
+        return self._out(fb, True)
+
+
+class _FallbackPlank(_FallbackBase):
+    """reps = số giây giữ đúng tư thế (UI hiển thị chung ở ô 'Số lần đúng')."""
+
+    def __init__(self):
+        super().__init__()
+        self.state = "WAITING"
+        self.hold = 0.0
+        self._last = None
+
+    def update(self, lm):
+        now = time.monotonic()
+        dt = 0.0 if self._last is None else min(now - self._last, 0.5)
+        self._last = now
+        ang = _avg_angle(lm, (11, 23, 27), (12, 24, 28))   # vai - hông - mắt cá chân
+        if ang is None:
+            self.state = "LOST"
+            return self._out("Chưa nhận diện được toàn thân. Hãy quay ngang người trước camera.", False)
+        if 160 <= ang <= 185:
+            self.hold += dt
+            self.state = "HOLDING"
+            self.reps = int(self.hold)
+            return self._out(f"Tư thế rất chuẩn, siết chặt cơ bụng! Đã giữ {self.reps} giây.", True)
+        self.state = "BAD_FORM"
+        if ang < 160:
+            return self._out("Hạ nhẹ hông xuống để vai, hông và gót chân tạo thành đường thẳng.", True)
+        return self._out("Nâng nhẹ hông và siết chặt cơ bụng, tránh võng lưng dưới.", True)
+
+
 class _FallbackHighKnees(_FallbackBase):
     def __init__(self):
         super().__init__()
@@ -204,10 +289,10 @@ class _FallbackHighKnees(_FallbackBase):
     def update(self, lm):
         ls, rs, lh, rh = _pt(lm, 11), _pt(lm, 12), _pt(lm, 23), _pt(lm, 24)
         if None in (ls, rs, lh, rh):
-            return self._out("Không nhận diện rõ thân người. Hãy đứng trọn người trước camera.", False)
+            return self._out("Chưa nhận diện rõ thân người. Hãy đứng trọn người trước camera.", False)
         torso = abs((lh[1] + rh[1]) / 2 - (ls[1] + rs[1]) / 2)
         if torso < 1:
-            return self._out("Không nhận diện rõ thân người.", False)
+            return self._out("Chưa nhận diện rõ thân người.", False)
         seen = False
         for side, knee_id, hip in (("L", 25, lh), ("R", 26, rh)):
             knee = _pt(lm, knee_id)
@@ -220,10 +305,10 @@ class _FallbackHighKnees(_FallbackBase):
                 self._last_side = side
             self._up[side] = lifted
         if not seen:
-            return self._out("Không nhận diện được đầu gối.", False)
+            return self._out("Chưa nhận diện được đầu gối.", False)
         self.state = "UP" if any(self._up.values()) else "DOWN"
-        return self._out("Nâng gối cao ngang hông, luân phiên hai chân." if self.state == "DOWN"
-                         else "Tốt! Tiếp tục đổi chân.", True)
+        return self._out("Giữ lưng thẳng, nâng gối cao ngang hông và luân phiên hai chân." if self.state == "DOWN"
+                         else "Nhịp độ tốt lắm! Tiếp tục nâng cao gối và đổi chân.", True)
 
 
 FALLBACKS = {
