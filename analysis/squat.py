@@ -1,7 +1,6 @@
-
 from .angle_calculation import get_joint_angle
 from .landmark_utils import get_point_2d
-from .feedback import get_squat_feedback
+from .feedback import get_feedback
 
 
 class SquatCounter:
@@ -131,12 +130,12 @@ class SquatCounter:
             elif average_angle <= self.bottom_angle:
                 self.state = "BOTTOM"
 
-       feedback = get_feedback(
-    "squat",
-    self.state,
-    valid=True,
-    angle=angle
-)
+        feedback = get_feedback(
+            "squat",
+            self.state,
+            valid=True,
+            angle=average_angle
+        )
 
         self.last_feedback = feedback
 
