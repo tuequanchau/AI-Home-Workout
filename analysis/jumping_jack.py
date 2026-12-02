@@ -1,7 +1,6 @@
-
 from .angle_calculation import get_distance_between
 from .landmark_utils import get_point_2d
-from .feedback import get_jumping_jack_feedback
+from .feedback import get_feedback
 
 
 class JumpingJackCounter:
@@ -167,10 +166,10 @@ class JumpingJackCounter:
                 self.open_frames = 0
 
         feedback = get_feedback(
-    "jumping_jack",
-    self.state,
-    valid=True
-)
+            "jumping_jack",
+            self.state,
+            valid=True
+        )
 
         self.last_feedback = feedback
 
