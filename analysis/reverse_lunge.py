@@ -1,7 +1,7 @@
-
 from .angle_calculation import get_joint_angle
 from .exercise_utils import average, make_result
 from .feedback import get_feedback
+
 
 class ReverseLungeCounter:
 
@@ -56,13 +56,13 @@ class ReverseLungeCounter:
                 self.reps += 1
                 self.state = "STANDING"
 
-       feedback = get_feedback(
-    "reverse_lunge",
-    self.state,
-    valid=True,
-    angle=angle
-)
-  
+        feedback = get_feedback(
+            "reverse_lunge",
+            self.state,
+            valid=True,
+            angle=angle
+        )
+
         return make_result(
             "Reverse Lunge",
             self.reps,
