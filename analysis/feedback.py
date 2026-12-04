@@ -128,6 +128,18 @@ class FeedbackManager:
             }
         }
 
+        # Câu giải thích VÌ SAO một lần tập chưa được tính (kèm số đo thực tế).
+        # Cách thêm cho bài khác: thêm mục {"TÊN_LỖI": "câu có {số_đo}"} rồi gọi
+        # get_issue_feedback("tên_bài", "TÊN_LỖI", số_đo=...) trong file bài tập.
+        self.issue_messages = {
+            "squat": {
+                "NOT_DEEP": (
+                    "Chưa tính lần này: gối chỉ gập tới {min_angle:.0f}°, "
+                    "cần xuống dưới {target:.0f}°. Hãy hạ người sâu hơn."
+                ),
+            },
+        }
+
     # =================================================
     # CHUẨN HÓA TÊN BÀI TẬP
     # =================================================
@@ -169,6 +181,26 @@ class FeedbackManager:
         )
 
     # =================================================
+    # GIẢI THÍCH VÌ SAO LẦN TẬP CHƯA ĐƯỢC TÍNH
+    # =================================================
+    def get_issue_feedback(self, exercise, issue, **metrics):
+        """
+        Trả về câu giải thích lỗi (có số đo) hoặc None nếu chưa có câu cho lỗi này.
+        Khác get_feedback: đây là cảnh báo nhất thời khi một lần tập bị bỏ qua,
+        không phải hướng dẫn bước tiếp theo.
+        """
+        name = self.normalize_exercise_name(exercise)
+        template = self.issue_messages.get(name, {}).get(str(issue).strip().upper())
+
+        if template is None:
+            return None
+
+        try:
+            return template.format(**metrics)
+        except (KeyError, IndexError, ValueError, TypeError):
+            return template
+
+    # =================================================
     # KIỂM TRA THÔNG SỐ VÀ TINH CHỈNH PHẢN HỒI
     # =================================================
     def _check_metrics(self, exercise, state, default_message, metrics):
@@ -177,9 +209,21 @@ class FeedbackManager:
         """
         # 1. Squat: Chỉ nhắc hạ sâu hơn khi đang ở giai đoạn hạ người (DESCENDING)
         if exercise == "squat":
-            angle = metrics.get("angle")
-            if state == "DESCENDING" and angle is not None and angle > 105:
-                return "Hạ thấp hông thêm chút nữa, đẩy mông ra sau như đang ngồi ghế."
+            if state == "DESCENDING":
+                if "remaining" in metrics:
+                    # squat.py truyền "remaining" = số độ còn thiếu để đạt độ sâu tính lần tập
+                    # (None khi người tập đang đứng lên lại -> không nhắc hạ người)
+                    remaining = metrics.get("remaining")
+                    if remaining is not None and remaining > 0:
+                        return (
+                            f"Hạ thêm khoảng {remaining:.0f}° nữa: "
+                            "đẩy hông ra sau như đang ngồi ghế."
+                        )
+                else:
+                    # Cách cũ: chỉ có góc gối hiện tại
+                    angle = metrics.get("angle")
+                    if angle is not None and angle > 105:
+                        return "Hạ thấp hông thêm chút nữa, đẩy mông ra sau như đang ngồi ghế."
 
         # 2. Jumping Jack: Nhắc mở rộng tay/chân nếu chưa đạt biên độ
         elif exercise == "jumping_jack":
@@ -245,3 +289,11 @@ def get_feedback(exercise, state, valid=True, **metrics):
         valid,
         **metrics
     )
+
+
+def get_issue_feedback(exercise, issue, **metrics):
+    """
+    Hàm gọi nhanh: câu giải thích vì sao lần tập chưa được tính.
+    Trả về None nếu chưa có câu cho lỗi đó.
+    """
+    return feedback_manager.get_issue_feedback(exercise, issue, **metrics)
