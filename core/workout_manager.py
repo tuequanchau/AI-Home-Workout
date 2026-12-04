@@ -24,11 +24,18 @@ from typing import Any, Dict, Iterator, Optional, Tuple
 # Phải đặt TRƯỚC khi import cv2 (đổi lại bằng cách tự đặt biến này = 1 trước khi chạy).
 os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
 
+# Khoá bài tập PHẢI trùng với giá trị giao diện lưu trong sessionStorage('smurfExercise') ở home.py
 EXERCISES = {
     "squat": "Squat",
     "jumping_jack": "Jumping Jack",
-    "plank": "Plank",
     "high_knees": "High Knees",
+    "push_up": "Push Up",
+    "plank": "Plank",
+    "stand_side_leg_raises": "Standing Side Leg Raises",
+    "single_leg_romanian_deadlift": "Single Leg Romanian Deadlift",
+    "skater_squat": "Skater Squat",
+    "leg_raise": "Leg Raise",
+    "reverse_lunge": "Reverse Lunge",
 }
 
 # (module, class) của nhóm Analyst. Làm xong bài nào thì tạo file analysis/<bai>.py
@@ -36,11 +43,18 @@ EXERCISES = {
 ANALYSIS_REGISTRY = {
     "squat": ("analysis.squat", "SquatCounter"),
     "jumping_jack": ("analysis.jumping_jack", "JumpingJackCounter"),
-    "plank": ("analysis.plank", "PlankCounter"),
     "high_knees": ("analysis.high_knees", "HighKneesCounter"),
+    "push_up": ("analysis.push_up", "PushUpCounter"),
+    "plank": ("analysis.plank", "PlankCounter"),
+    "stand_side_leg_raises": ("analysis.standing_side_leg_raises", "StandingSideLegRaisesCounter"),
+    "single_leg_romanian_deadlift": ("analysis.single_leg_romanian_deadlift", "SingleLegRomanianDeadliftCounter"),
+    "skater_squat": ("analysis.skater_squat", "SkaterSquatCounter"),
+    "leg_raise": ("analysis.leg_raise", "LegRaiseCounter"),
+    "reverse_lunge": ("analysis.reverse_lunge", "ReverseLungeCounter"),
 }
 
 IDLE_TIMEOUT = 15.0       # giây không có trang web nào gọi API -> tắt camera (vào lại trong thời gian này là có ngay)
+WARNING_HOLD = 2.5       # giây giữ cảnh báo (vd 'chưa đủ sâu') trên màn hình để người tập kịp đọc
 NO_FRAME_TIMEOUT = 3.0    # giây không đọc được khung hình -> báo lỗi camera
 JPEG_QUALITY = 70
 
@@ -54,8 +68,13 @@ def _env_int(name: str, default: int) -> int:
 
 CAMERA_ID = _env_int("CAMERA_ID", 0)
 
-_EXERCISE_ALIASES = {"squats": "squat", "jumpingjack": "jumping_jack", "jumping_jacks": "jumping_jack",
-                     "highknees": "high_knees", "planks": "plank"}
+_EXERCISE_ALIASES = {
+    "squats": "squat", "jumpingjack": "jumping_jack", "jumping_jacks": "jumping_jack",
+    "highknees": "high_knees", "planks": "plank", "pushup": "push_up", "push_ups": "push_up", "pushups": "push_up",
+    "standing_side_leg_raises": "stand_side_leg_raises", "standing_side_leg_raise": "stand_side_leg_raises",
+    "stand_side_leg_raise": "stand_side_leg_raises", "leg_raises": "leg_raise", "skater_squats": "skater_squat",
+    "reverse_lunges": "reverse_lunge", "single_leg_rdl": "single_leg_romanian_deadlift",
+}
 
 
 def normalize_exercise(name: Optional[str]) -> Optional[str]:
@@ -194,91 +213,6 @@ class _FallbackPlank(_FallbackBase):
         return self._out("Hãy giữ thân người thẳng từ vai đến gót chân (không võng hông, không nhô mông).", True)
 
 
-class _FallbackSquat(_FallbackBase):
-    def __init__(self):
-        super().__init__()
-        self.state = "STANDING"
-
-    def update(self, lm):
-        ang = _avg_angle(lm, (23, 25, 27), (24, 26, 28))
-        if ang is None:
-            return self._out("Chưa nhận diện rõ đầu gối. Hãy đứng trọn người trước camera.", False)
-        if self.state == "STANDING" and ang <= 100:
-            self.state = "BOTTOM"
-        elif self.state == "BOTTOM" and ang >= 155:
-            self.reps += 1
-            self.state = "STANDING"
-        if self.state == "BOTTOM":
-            fb = "Độ sâu chuẩn rồi! Đạp mạnh gót chân để đứng thẳng dậy." if ang <= 110 else "Tiếp tục nâng người lên và duỗi thẳng đầu gối."
-        elif ang < 155:
-            fb = "Hạ thấp hông thêm chút nữa, đẩy mông ra sau và giữ thẳng lưng."
-        else:
-            fb = "Tư thế chuẩn bị tốt! Giữ thẳng lưng và bắt đầu hạ hông xuống."
-        return self._out(fb, True)
-
-
-class _FallbackJumpingJack(_FallbackBase):
-    def __init__(self):
-        super().__init__()
-        self.state = "CLOSED"
-        self._open_frames = 0
-        self._closed_frames = 0
-
-    def update(self, lm):
-        ls, rs, lw, rw = _pt(lm, 11), _pt(lm, 12), _pt(lm, 15), _pt(lm, 16)
-        ankle, hip = _dist(_pt(lm, 27), _pt(lm, 28)), _dist(_pt(lm, 23), _pt(lm, 24))
-        if None in (ls, rs, lw, rw) or not ankle or not hip:
-            self._open_frames = self._closed_frames = 0
-            return self._out("Chưa nhận diện rõ tay hoặc chân. Hãy đứng trọn người trước camera.", False)
-        arms_up = lw[1] < ls[1] and rw[1] < rs[1]
-        ratio = ankle / hip
-        is_open = arms_up and ratio >= 1.5
-        is_closed = (not arms_up) and ratio <= 1.15
-        self._open_frames = self._open_frames + 1 if is_open else 0
-        self._closed_frames = self._closed_frames + 1 if is_closed else 0
-        if self.state == "CLOSED" and self._open_frames >= 2:
-            self.state = "OPEN"
-            self._closed_frames = 0
-        elif self.state == "OPEN" and self._closed_frames >= 2:
-            self.reps += 1
-            self.state = "CLOSED"
-            self._open_frames = 0
-        if self.state == "CLOSED":
-            fb = "Đứng thẳng khép chân, sẵn sàng bật nhảy mở rộng tay và chân." if not arms_up else "Hạ hai tay sát thân người và khép gọn hai chân."
-        else:
-            fb = "Bật nhảy rất tốt! Thu tay và khép hai chân về vị trí ban đầu." if (arms_up and ratio >= 1.5) \
-                else "Vung hai tay cao qua đầu và bật chân rộng hơn vai."
-        return self._out(fb, True)
-
-
-class _FallbackPlank(_FallbackBase):
-    """reps = số giây giữ đúng tư thế (UI hiển thị chung ở ô 'Số lần đúng')."""
-
-    def __init__(self):
-        super().__init__()
-        self.state = "WAITING"
-        self.hold = 0.0
-        self._last = None
-
-    def update(self, lm):
-        now = time.monotonic()
-        dt = 0.0 if self._last is None else min(now - self._last, 0.5)
-        self._last = now
-        ang = _avg_angle(lm, (11, 23, 27), (12, 24, 28))   # vai - hông - mắt cá chân
-        if ang is None:
-            self.state = "LOST"
-            return self._out("Chưa nhận diện được toàn thân. Hãy quay ngang người trước camera.", False)
-        if 160 <= ang <= 185:
-            self.hold += dt
-            self.state = "HOLDING"
-            self.reps = int(self.hold)
-            return self._out(f"Tư thế rất chuẩn, siết chặt cơ bụng! Đã giữ {self.reps} giây.", True)
-        self.state = "BAD_FORM"
-        if ang < 160:
-            return self._out("Hạ nhẹ hông xuống để vai, hông và gót chân tạo thành đường thẳng.", True)
-        return self._out("Nâng nhẹ hông và siết chặt cơ bụng, tránh võng lưng dưới.", True)
-
-
 class _FallbackHighKnees(_FallbackBase):
     def __init__(self):
         super().__init__()
@@ -289,10 +223,10 @@ class _FallbackHighKnees(_FallbackBase):
     def update(self, lm):
         ls, rs, lh, rh = _pt(lm, 11), _pt(lm, 12), _pt(lm, 23), _pt(lm, 24)
         if None in (ls, rs, lh, rh):
-            return self._out("Chưa nhận diện rõ thân người. Hãy đứng trọn người trước camera.", False)
+            return self._out("Không nhận diện rõ thân người. Hãy đứng trọn người trước camera.", False)
         torso = abs((lh[1] + rh[1]) / 2 - (ls[1] + rs[1]) / 2)
         if torso < 1:
-            return self._out("Chưa nhận diện rõ thân người.", False)
+            return self._out("Không nhận diện rõ thân người.", False)
         seen = False
         for side, knee_id, hip in (("L", 25, lh), ("R", 26, rh)):
             knee = _pt(lm, knee_id)
@@ -305,10 +239,18 @@ class _FallbackHighKnees(_FallbackBase):
                 self._last_side = side
             self._up[side] = lifted
         if not seen:
-            return self._out("Chưa nhận diện được đầu gối.", False)
+            return self._out("Không nhận diện được đầu gối.", False)
         self.state = "UP" if any(self._up.values()) else "DOWN"
-        return self._out("Giữ lưng thẳng, nâng gối cao ngang hông và luân phiên hai chân." if self.state == "DOWN"
-                         else "Nhịp độ tốt lắm! Tiếp tục nâng cao gối và đổi chân.", True)
+        return self._out("Nâng gối cao ngang hông, luân phiên hai chân." if self.state == "DOWN"
+                         else "Tốt! Tiếp tục đổi chân.", True)
+
+
+class _FallbackUnavailable(_FallbackBase):
+    """Bài chưa có bộ đếm tạm: báo lỗi rõ ràng thay vì làm sập."""
+
+    def update(self, lm):
+        self.state = "UNAVAILABLE"
+        return self._out("Bài này chưa chạy được vì file phân tích bị lỗi. Xem chi tiết ở /api/health.", False)
 
 
 FALLBACKS = {
@@ -319,13 +261,16 @@ FALLBACKS = {
 }
 
 
-def _normalize(raw: Any, previous: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Đưa kết quả của mọi bộ đếm về cùng một dạng."""
+def _normalize(raw: Any, previous: Optional[Dict[str, Any]] = None,
+               exercise: Optional[str] = None) -> Dict[str, Any]:
+    """Đưa kết quả của mọi bộ đếm về cùng một dạng.
+    Plank không đếm lần: bộ đếm trả thời gian giữ ở khoá 'duration' (giây) nên dùng số giây làm 'reps'."""
     if not isinstance(raw, dict):
         raw = {}
     prev_reps = previous["reps"] if previous else 0
+    value = raw.get("duration", prev_reps) if exercise == "plank" else raw.get("reps", prev_reps)
     try:
-        reps = int(raw.get("reps", prev_reps) or 0)
+        reps = int(float(value or 0))
     except (TypeError, ValueError):
         reps = prev_reps
     return {
@@ -333,6 +278,8 @@ def _normalize(raw: Any, previous: Optional[Dict[str, Any]] = None) -> Dict[str,
         "state": str(raw.get("state", "")),
         "feedback": str(raw.get("feedback", "")),
         "valid": bool(raw.get("valid", True)),
+        # cảnh báo nhất thời (vd lý do lần tập không được tính); chỉ có ở khung hình xảy ra sự kiện
+        "warning": str(raw["warning"]) if raw.get("warning") else None,
     }
 
 
@@ -348,7 +295,10 @@ class _Session:
         self._paused_at: Optional[float] = None
         self._paused_total = 0.0
         self.result = {"reps": 0, "state": "READY",
-                       "feedback": "Đứng vào khung hình để bắt đầu.", "valid": False}
+                       "feedback": "Đứng vào khung hình để bắt đầu.", "valid": False, "warning": None}
+        self.warning: Optional[str] = None       # cảnh báo đang hiển thị
+        self.warning_until = 0.0
+        self.warning_count = 0                   # số lần tập bị báo lỗi trong buổi
 
     def elapsed(self) -> float:
         end = self._paused_at if self.paused and self._paused_at else time.monotonic()
@@ -533,7 +483,7 @@ class WorkoutManager:
                 self.import_errors[exercise] = f"ModuleNotFoundError: {e}"
         except Exception as e:                           # noqa: BLE001 - SyntaxError, ImportError, ...
             self.import_errors[exercise] = f"{type(e).__name__}: {e}"
-        return FALLBACKS[exercise](), "fallback"
+        return FALLBACKS.get(exercise, _FallbackUnavailable)(), "fallback"
 
     def _feed(self, landmarks) -> None:
         """Đưa landmarks của 1 khung vào bộ đếm của buổi tập đang chạy."""
@@ -543,7 +493,11 @@ class WorkoutManager:
             if s is None or s.paused:
                 return
             try:
-                s.result = _normalize(s.counter.update(landmarks or []), s.result)
+                s.result = _normalize(s.counter.update(landmarks or []), s.result, s.exercise)
+                if s.result["warning"]:                  # giữ lại WARNING_HOLD giây
+                    s.warning = s.result["warning"]
+                    s.warning_until = time.monotonic() + WARNING_HOLD
+                    s.warning_count += 1
             except Exception as e:                       # noqa: BLE001 - lỗi bộ đếm không được làm sập camera
                 s.result = {**s.result, "valid": False,
                             "feedback": f"Lỗi bộ đếm ({type(e).__name__}). Xem GET /api/health."}
@@ -591,6 +545,7 @@ class WorkoutManager:
             "duration_seconds": seconds,
             "duration": f"{seconds // 60:02d}:{seconds % 60:02d}",
             "engine": s.engine,
+            "failed_attempts": s.warning_count,
             "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         }
         self._session = None
@@ -638,6 +593,8 @@ class WorkoutManager:
                 "state": r["state"] if r else "IDLE",
                 "feedback": r["feedback"] if r else "Chọn bài tập và bấm Bắt đầu.",
                 "valid": r["valid"] if r else False,
+                "warning": s.warning if s and time.monotonic() < s.warning_until else None,
+                "warning_count": s.warning_count if s else 0,
             }
 
     def get_last_summary(self) -> Optional[Dict[str, Any]]:
