@@ -82,8 +82,8 @@ WORKOUT_LIVE_JS = """
     else if (label === 'Kết thúc buổi tập') navigator.sendBeacon('/api/session/stop');
   }, true);
 
-  const show = (title, text) => {
-    if (fbTitle) fbTitle.textContent = title;
+  const show = (title, text, color) => {
+    if (fbTitle) { fbTitle.textContent = title; fbTitle.style.color = color || ''; }
     if (fbEl) fbEl.textContent = text;
   };
 
@@ -98,7 +98,8 @@ WORKOUT_LIVE_JS = """
       if (s.camera_error) { show('Lỗi camera', s.camera_error); return; }
       if (!s.session_active) return;
       if (repsEl) repsEl.textContent = s.reps;
-      show(s.valid ? 'Hướng dẫn' : 'Chưa nhận diện được', s.feedback);
+      if (s.warning) show('Cần cải thiện', s.warning, '#f97316');   // lý do lần tập chưa được tính
+      else show(s.valid ? 'Hướng dẫn' : 'Chưa nhận diện được', s.feedback, '');
     } catch (_) { /* server chưa sẵn sàng, thử lại ở lần sau */ }
   };
   setInterval(poll, 300);
@@ -111,7 +112,7 @@ WORKOUT_LIVE_JS = """
 HOME_WARMUP_JS = """
 <script data-purpose="camera-warmup">
 (() => {
-  // Bắt đầu mở webcam ngay khi người dùng trỏ/chạm vào nút chọn bài, để sang trang tập là có hình sớm hơn
+  // Chỉ bắt đầu mở webcam khi người dùng BẤM vào nút chọn bài (không mở khi chỉ trỏ chuột)
   let last = 0;
   const warm = () => {
     const t = Date.now();
@@ -120,7 +121,7 @@ HOME_WARMUP_JS = """
     fetch('/api/camera/warmup', {method: 'POST', keepalive: true}).catch(() => {});
   };
   document.querySelectorAll('a[href="/workout"]').forEach((a) => {
-    ['pointerenter', 'touchstart', 'focus', 'click'].forEach((ev) => a.addEventListener(ev, warm, {passive: true}));
+    a.addEventListener('click', warm, {passive: true});
   });
 })();
 </script>
