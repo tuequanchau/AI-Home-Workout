@@ -51,6 +51,18 @@ def calculate_distance(point_a, point_b):
     )
 
 
+def calculate_midpoint(point_a, point_b):
+    """Return the 2D midpoint of two points, or None when either point is invalid."""
+    if point_a is None or point_b is None:
+        return None
+    if len(point_a) < 2 or len(point_b) < 2:
+        return None
+    return (
+        (float(point_a[0]) + float(point_b[0])) / 2,
+        (float(point_a[1]) + float(point_b[1])) / 2,
+    )
+
+
 def get_joint_angle(
     landmarks,
     index_a,
