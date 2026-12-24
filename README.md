@@ -52,7 +52,7 @@
 4. **Chạy ứng dụng** (luôn chạy từ thư mục gốc):
 
    ```powershell
-   python -m uvicorn interface.main:app --port 8000
+   python -m uvicorn main:app --port 8000
    ```
 
 5. Chờ vài giây cho camera khởi động, rồi mở **http://127.0.0.1:8000** bằng Chrome hoặc Edge.
@@ -77,7 +77,7 @@ python -m pytest
 ## Xử lý lỗi thường gặp
 
 - **`python` không được nhận diện:** đóng và mở lại PowerShell sau khi cài Python, hoặc thử `py` thay cho `python`.
-- **`No module named 'interface'` / `'camera'`:** bạn đang đứng sai thư mục. Hãy chạy lệnh từ thư mục gốc (có `requirements.txt`) và dùng `interface.main:app`.
+- **`No module named 'interface'` / `'camera'`:** bạn đang đứng sai thư mục. Hãy chạy lệnh từ thư mục gốc (có `requirements.txt`) và dùng `main:app`.
 - **Cổng 8000 đang bị dùng:** thêm `--port 8001` và mở `http://127.0.0.1:8001`.
 - **Camera sáng đèn nhưng không có hình:** mở `http://127.0.0.1:8000/api/health` để xem `camera` và `camera_error`. Sau đó thử lần lượt `CAMERA_BACKEND=default`, `CAMERA_MJPG=0`, `CAMERA_ID=1`. Kiểm tra Windows: Settings → Privacy & security → Camera, bật quyền cho ứng dụng desktop.
 - **Camera không mở được:** đóng Zoom/Teams/Meet hoặc tab trình duyệt đang dùng camera.
