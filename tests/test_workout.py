@@ -12,7 +12,7 @@ def test_normalize_exercise_aliases_and_invalid():
     assert normalize_exercise("Squat") == "squat"
     assert normalize_exercise("Jumping-Jack") == "jumping_jack"
     assert normalize_exercise("pushups") == "push_up"
-    assert normalize_exercise("standing_side_leg_raises") == "stand_side_leg_raises"
+    assert normalize_exercise("stand_side_leg_raises") == "standing_side_leg_raises"
     assert normalize_exercise("single_leg_rdl") == "single_leg_romanian_deadlift"
     assert normalize_exercise("invalid_exercise") is None
 
