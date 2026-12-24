@@ -3,9 +3,9 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
-from interface.home import get_home_html
-from interface.workout import get_workout_html
-from interface.summary import get_summary_html
+from interface.interface.home import get_home_html
+from interface.interface.workout import get_workout_html
+from interface.interface.summary import get_summary_html
 
 STATIC_DIR = Path(__file__).resolve().parent / "gifmophong"
 
