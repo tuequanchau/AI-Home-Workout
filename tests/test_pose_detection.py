@@ -82,7 +82,7 @@ def test_find_pose_detected_and_draw(mock_mp, mock_exists, mock_getsize):
     fake_landmarks = _make_fake_landmarks(visibility=0.9)
 
     mock_landmarker = MagicMock()
-    mock_landmarker.detect.return_value = SimpleNamespace(pose_landmarks=[fake_landmarks])
+    mock_landmarker.detect_for_video.return_value = SimpleNamespace(pose_landmarks=[fake_landmarks])
     mock_mp.tasks.vision.PoseLandmarker.create_from_options.return_value = mock_landmarker
 
     detector = PoseDetector()
@@ -102,7 +102,7 @@ def test_find_pose_detected_without_draw(mock_mp, mock_exists, mock_getsize):
     fake_landmarks = _make_fake_landmarks(visibility=0.9)
 
     mock_landmarker = MagicMock()
-    mock_landmarker.detect.return_value = SimpleNamespace(pose_landmarks=[fake_landmarks])
+    mock_landmarker.detect_for_video.return_value = SimpleNamespace(pose_landmarks=[fake_landmarks])
     mock_mp.tasks.vision.PoseLandmarker.create_from_options.return_value = mock_landmarker
 
     detector = PoseDetector()
