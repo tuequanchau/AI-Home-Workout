@@ -71,8 +71,8 @@ CAMERA_ID = _env_int("CAMERA_ID", 0)
 _EXERCISE_ALIASES = {
     "squats": "squat", "jumpingjack": "jumping_jack", "jumping_jacks": "jumping_jack",
     "highknees": "high_knees", "planks": "plank", "pushup": "push_up", "push_ups": "push_up", "pushups": "push_up",
-    "standing_side_leg_raises": "stand_side_leg_raises", "standing_side_leg_raise": "stand_side_leg_raises",
-    "stand_side_leg_raise": "stand_side_leg_raises", "leg_raises": "leg_raise", "skater_squats": "skater_squat",
+    "stand_side_leg_raises": "standing_side_leg_raises", "standing_side_leg_raise": "standing_side_leg_raises",
+    "stand_side_leg_raise": "standing_side_leg_raises", "leg_raises": "leg_raise", "skater_squats": "skater_squat",
     "reverse_lunges": "reverse_lunge", "single_leg_rdl": "single_leg_romanian_deadlift",
 }
 
