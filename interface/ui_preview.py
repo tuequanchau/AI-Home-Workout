@@ -7,9 +7,11 @@ from interface.home import get_home_html
 from interface.workout import get_workout_html
 from interface.summary import get_summary_html
 
-app = FastAPI(title="Smurf Fitness", description="Trợ lý tập luyện AI")
-app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+STATIC_DIR = Path(__file__).resolve().parent / "gifmophong"
 
+app = FastAPI(title="Smurf Fitness (UI Preview)", description="preview the interface without needing a camera")
+if STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 @app.get("/", response_class=HTMLResponse)
 def home() -> HTMLResponse:
