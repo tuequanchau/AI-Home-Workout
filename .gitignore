@@ -1,5 +1,3 @@
-
-<<<<<<< HEAD
 # Python cache
 __pycache__/
 *.py[cod]
@@ -12,28 +10,20 @@ venv/
 .idea/
 .vscode/
 
-# Test
+# Tests & Coverage
 .pytest_cache/
 .coverage
 htmlcov/
 
-# Build
+# Build artifacts
 build/
 dist/
 *.spec
 
-# Logs and local settings
+# Logs & local config
 *.log
 .env
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
-
-# Môi trường ảo & bộ nhớ đệm Python/Pytest
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-=======
->>>>>>> 4baf0b693d1dde64c96990ea6559b7224847bc6f
