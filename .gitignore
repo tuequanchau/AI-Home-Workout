@@ -1,0 +1,39 @@
+
+<<<<<<< HEAD
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build
+build/
+dist/
+*.spec
+
+# Logs and local settings
+*.log
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Môi trường ảo & bộ nhớ đệm Python/Pytest
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+=======
+>>>>>>> 4baf0b693d1dde64c96990ea6559b7224847bc6f
